@@ -542,19 +542,19 @@ def page_winter(lang, p):
         ("tunturi_1", "Hiihto" if fi else "Cross-country skiing",
          "Ylläksen laajat latuverkostot alkavat lähes ovelta: ladulle on alle puoli kilometriä. Latukahvilat palkitsevat matkalla." if fi else
          "The extensive Ylläs ski-track network starts almost at your door: the nearest track is under 500 m away. Trail cafés reward you along the way.",
-         ["Latu alle 500 m päässä" if fi else "Ski track under 500 m away",
+         ["Ladut lähellä" if fi else "Ski tracks nearby",
           "Talvipyöräreitit samoilta kulmilta" if fi else "Winter fat-bike routes nearby",
           "Kuivauskaappi märille varusteille" if fi else "Drying cabinet for wet gear"]),
         ("revot_3", "Revontulet ja kaamos" if fi else "Northern lights & polar night",
          "Kirkkaina öinä revontulet näkyvät suoraan pihalta. Joulukuun kaamoksessa päivät ovat sinisiä ja tunnelma on ainutlaatuinen." if fi else
          "On clear nights the aurora can be seen right from the yard. In December's polar night the days glow blue and the atmosphere is unique.",
-         ["Pimeä, rauhallinen piha revontulien katseluun" if fi else "A dark, quiet yard for aurora watching",
+         ["Rauhallinen piha revontulien katseluun" if fi else "A quiet yard for aurora watching",
           "Joulu ja uusivuosi Lapissa" if fi else "Christmas and New Year in Lapland",
           "Moottorikelkka- ja husky-safarit lähistöllä" if fi else "Snowmobile and husky safaris nearby"]),
         ("yllas-kajo-32", "Lämmin koti pakkasen jälkeen" if fi else "A warm home after the cold",
          "Takka, sauna ja lattialämmitys pitävät huolen, että −30 asteen päivän jälkeen on hyvä palata kotiin." if fi else
          "The fireplace, sauna and underfloor heating make coming home after a −30°C day a pleasure.",
-         ["Takka ja polttopuut" if fi else "Fireplace and firewood",
+         ["Takka" if fi else "Fireplace",
           "Oma sauna" if fi else "Private sauna",
           "Sähköauton lataus pihassa" if fi else "EV charging in the yard"]),
     ]
