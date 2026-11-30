@@ -295,19 +295,19 @@ def page_home(lang, p):
         ("ski", "Ladut ja polut lähellä" if fi else "Trails nearby",
          "Hiihtoladuille ja pyöräreiteille lähes ovelta." if fi else "Ski tracks and bike routes almost from the door."),
         ("sauna", "Oma sauna ja takka" if fi else "Private sauna & fireplace",
-         "Puulämmitteinen takka, sauna ja lattialämmitys." if fi else "Wood-burning fireplace, sauna and underfloor heating."),
+         "Oma sauna lämpiää ja takan ääressä on mukava rentoutua päivän jälkeen." if fi else "Warm up in your own sauna and unwind by the fireplace after the day."),
         ("people", "Tilaa kuudelle" if fi else "Sleeps six",
          "Makuuhuone alakerrassa ja parvella vuoteet neljälle." if fi else "A bedroom downstairs and beds for four on the loft."),
         ("ev", "Sähköauton lataus" if fi else "EV charging",
-         "Latauspaikka pihassa, 10 € / 12 h." if fi else "Charger in the yard, €10 per 12 h."),
+         "Sähköauton voi ladata omassa pihassa pientä korvausta vastaan." if fi else "Charge your EV in the yard for a small fee."),
         ("pet", "Lemmikit tervetulleita" if fi else "Pets welcome",
          "Sohvalle löytyy suojat koiraystävää varten." if fi else "Sofa covers provided for your four-legged friend."),
     ]
     extras = (["Kaksi etätyöpistettä", "Kuivauskaappi", "Lukittava varasto pyörille ja kelkoille",
-               "Suksien voiteluteline", "Terassi ja hiiligrilli", "Siivous sisältyy hintaan", "Ilmainen WiFi"]
+               "Suksien voiteluteline", "Terassi", "Siivous sisältyy hintaan", "Ilmainen WiFi"]
               if fi else
               ["Two remote-work desks", "Drying cabinet", "Lockable storage for bikes and snowmobiles",
-               "Ski waxing stand", "Terrace and charcoal grill", "Cleaning included", "Free WiFi"])
+               "Ski waxing stand", "Terrace", "Cleaning included", "Free WiFi"])
     feat_html = "".join(
         f'<div class="feature"><span class="feature-icon">{icon(i)}</span><div><strong>{a}</strong><span>{b}</span></div></div>'
         for i, a, b in features)
@@ -406,14 +406,14 @@ def page_cabin(lang, p):
           "Google TV / Chromecast ja nopea WiFi" if fi else "Google TV / Chromecast and fast WiFi",
           "Parvella kaksi työpistettä näytöin, näppäimistöin ja hiirin" if fi else "Two desks on the loft with monitors, keyboards and mice"]),
         ("Piha ja varasto" if fi else "Yard & storage",
-         ["Oma terassi ja hiiligrilli" if fi else "Private terrace and charcoal grill",
+         ["Oma terassi" if fi else "Private terrace",
           "Iso lukittava varasto pyörille ja moottorikelkoille" if fi else "Large lockable storage for bikes and snowmobiles",
           "Suksien voiteluteline ja kaksi pulkkaa" if fi else "Ski waxing stand and two sledges",
           "Puuvaja" if fi else "Woodshed"]),
         ("Saapuminen ja pysäköinti" if fi else "Arrival & parking",
          ["Itsenäinen sisäänkirjautuminen avainlaatikolla" if fi else "Self check-in with a key box",
           "Ilmainen pysäköinti kahdelle autolle" if fi else "Free parking for two cars",
-          "Sähköauton lataus 10 € / 12 h" if fi else "EV charging €10 per 12 h"]),
+          "Sähköauton lataus pientä korvausta vastaan" if fi else "EV charging for a small fee"]),
     ]
     cards = "".join(f'<div class="fact-card"><h3>{h}</h3><ul>{"".join(f"<li>{i}</li>" for i in items)}</ul></div>'
                     for h, items in spaces)
@@ -467,7 +467,7 @@ def page_summer(lang, p):
     fi = lang == "fi"
     blocks = [
         ("bikepark", "Pyöräily" if fi else "Mountain biking",
-         "Ylläksen bikepark valittiin Suomen parhaaksi vuosina 2024 ja 2025. Maastopolut alkavat lähes ovelta, ja pyörät mahtuvat lukittavaan varastoon yön ajaksi." if fi else
+         "Ylläksen bikepark valittiin Suomen parhaaksi vuosina 2024 ja 2025. Maastopolut alkavat lähes ovelta ja pyörät mahtuvat lukittavaan varastoon yön ajaksi." if fi else
          "The Ylläs bike park was voted Finland's best in 2024 and 2025. Trails start almost from the door, and bikes stay safe overnight in the lockable storage.",
          ["Gondoli ja bikepark noin 1 km päässä" if fi else "Gondola and bike park about 1 km away",
           "Maastopolut ja sorareitit Ylläksen ympäri" if fi else "Singletrack and gravel routes around Ylläs",
@@ -481,9 +481,9 @@ def page_summer(lang, p):
           "Polkujuoksua ja retkiä koko perheelle" if fi else "Trail running and family-friendly walks",
           "Uinti ja melonta Ylläsjärvellä" if fi else "Swimming and paddling on Lake Ylläsjärvi"]),
         ("yllas-kajo-1", "Kesäillat mökillä" if fi else "Summer evenings at the cabin",
-         "Lämmitä sauna, grillaa terassilla ja nauti valoisasta yöstä. Rauhallinen piha on täydellinen pitkien kesäiltojen viettoon." if fi else
-         "Heat up the sauna, grill on the terrace and enjoy the bright night. The peaceful yard is perfect for long summer evenings.",
-         ["Oma terassi ja hiiligrilli" if fi else "Private terrace and charcoal grill",
+         "Lämmitä sauna, istu iltaa terassilla ja nauti valoisasta yöstä. Rauhallinen piha on täydellinen pitkien kesäiltojen viettoon." if fi else
+         "Heat up the sauna, relax on the terrace and enjoy the bright night. The peaceful yard is perfect for long summer evenings.",
+         ["Oma terassi" if fi else "Private terrace",
           "Sauna aina käytettävissä" if fi else "Private sauna whenever you like",
           "Lemmikit tervetulleita" if fi else "Pets welcome"]),
         ("tunturi_5", "Ruska" if fi else "Ruska – autumn colours",
@@ -540,21 +540,21 @@ def page_winter(lang, p):
          ("https://ski.yllas.fi/" if fi else "https://ski.yllas.fi/en/",
           "Tutustu Ylläksen hiihtokeskukseen" if fi else "Visit Ylläs Ski Resort")),
         ("tunturi_1", "Hiihto" if fi else "Cross-country skiing",
-         "Ylläksen laajat latuverkostot alkavat lähes ovelta: ladulle on alle puoli kilometriä. Latukahvilat palkitsevat matkalla." if fi else
-         "The extensive Ylläs ski-track network starts almost at your door: the nearest track is under 500 m away. Trail cafés reward you along the way.",
-         ["Latu alle 500 m päässä" if fi else "Ski track under 500 m away",
+         "Ylläksen laajat latuverkostot alkavat lähes ovelta. Latukahvilat palkitsevat matkalla." if fi else
+         "The extensive Ylläs ski-track network starts almost at your door. Trail cafés reward you along the way.",
+         ["Ladut lähellä" if fi else "Ski tracks nearby",
           "Talvipyöräreitit samoilta kulmilta" if fi else "Winter fat-bike routes nearby",
           "Kuivauskaappi märille varusteille" if fi else "Drying cabinet for wet gear"]),
         ("revot_3", "Revontulet ja kaamos" if fi else "Northern lights & polar night",
          "Kirkkaina öinä revontulet näkyvät suoraan pihalta. Joulukuun kaamoksessa päivät ovat sinisiä ja tunnelma on ainutlaatuinen." if fi else
          "On clear nights the aurora can be seen right from the yard. In December's polar night the days glow blue and the atmosphere is unique.",
-         ["Pimeä, rauhallinen piha revontulien katseluun" if fi else "A dark, quiet yard for aurora watching",
+         ["Rauhallinen piha revontulien katseluun" if fi else "A quiet yard for aurora watching",
           "Joulu ja uusivuosi Lapissa" if fi else "Christmas and New Year in Lapland",
           "Moottorikelkka- ja husky-safarit lähistöllä" if fi else "Snowmobile and husky safaris nearby"]),
         ("yllas-kajo-32", "Lämmin koti pakkasen jälkeen" if fi else "A warm home after the cold",
          "Takka, sauna ja lattialämmitys pitävät huolen, että −30 asteen päivän jälkeen on hyvä palata kotiin." if fi else
          "The fireplace, sauna and underfloor heating make coming home after a −30°C day a pleasure.",
-         ["Takka ja polttopuut" if fi else "Fireplace and firewood",
+         ["Takka" if fi else "Fireplace",
           "Oma sauna" if fi else "Private sauna",
           "Sähköauton lataus pihassa" if fi else "EV charging in the yard"]),
     ]
@@ -700,8 +700,8 @@ def page_book(lang, p):
         ("Sisältyykö siivous hintaan?" if fi else "Is cleaning included?",
          "Kyllä, loppusiivous sisältyy hintaan." if fi else "Yes, final cleaning is included in the price."),
         ("Saako lemmikin ottaa mukaan?" if fi else "Can I bring a pet?",
-         "Kyllä, lemmikit ovat tervetulleita erillisestä maksusta. Sohvalle löytyy suojat." if fi else
-         "Yes, pets are welcome for an additional fee. Sofa covers are provided."),
+         "Kyllä, lemmikit ovat tervetulleita. Sohvalle löytyy suojat." if fi else
+         "Yes, pets are welcome. Sofa covers are provided."),
         ("Sopiiko mökki lapsiperheille?" if fi else "Is the cabin suitable for families?",
          "Kyllä, kaikenikäiset lapset ovat tervetulleita, ja pihalla on kaksi pulkkaa. Huomaathan, että pinnasänkyä tai lisävuoteita ei ole saatavilla." if fi else
          "Yes, children of all ages are welcome and there are two sledges for the kids. Please note that cots and extra beds are not available."),
@@ -714,9 +714,9 @@ def page_book(lang, p):
     ]
     faq_html = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faq)
     rules = (["Enintään 6 henkeä", "Hiljaisuus klo 22–07", "Juhlat ja tapahtumat kielletty",
-              "Tupakointi kielletty", "Lemmikit sallittu lisämaksusta"] if fi else
+              "Tupakointi kielletty", "Lemmikit sallittu"] if fi else
              ["Maximum 6 guests", "Quiet hours 10 pm – 7 am", "No parties or events",
-              "No smoking", "Pets allowed for a fee"])
+              "No smoking", "Pets allowed"])
     return f'''{hero("Varaa" if fi else "Book your stay",
                  "Valitse sinulle sopiva varauskanava tai kysy suoraan meiltä." if fi else
                  "Choose the booking site that suits you, or ask us directly.",
@@ -756,8 +756,8 @@ META = {
               "en": ("The cabin | Ylläs Kajo", "Spaces, amenities and photos: bedroom and loft for six, sauna, fireplace, remote-work desks and lockable storage.")},
     "summer": {"fi": ("Kesä ja ruska Ylläksellä | Ylläs Kajo", "Kesäloma Ylläksellä: bikepark, vaellus, yötön yö ja ruska. Mökki 1 km gondolilta."),
                "en": ("Summer & autumn in Ylläs | Ylläs Kajo", "Summer in Ylläs, Lapland: bike park, hiking, the midnight sun and autumn colours. Cabin 1 km from the gondola.")},
-    "winter": {"fi": ("Talvi Ylläksellä | Ylläs Kajo", "Laskettelu, hiihto ja revontulet: mökki 1 km gondolilta ja latu alle 500 m päässä."),
-               "en": ("Winter in Ylläs | Ylläs Kajo", "Skiing and northern lights in Lapland: cabin 1 km from the gondola, ski tracks under 500 m away.")},
+    "winter": {"fi": ("Talvi Ylläksellä | Ylläs Kajo", "Laskettelu, hiihto ja revontulet: mökki 1 km gondolilta ja ladut lähellä."),
+               "en": ("Winter in Ylläs | Ylläs Kajo", "Skiing and northern lights in Lapland: cabin 1 km from the gondola, ski tracks nearby.")},
     "book": {"fi": ("Varaa | Ylläs Kajo", "Varaa Ylläs Kajo Airbnb:stä tai Booking.comista tai kysy suoraan majoittajilta."),
              "en": ("Book | Ylläs Kajo", "Book Ylläs Kajo on Airbnb or Booking.com, or ask the hosts directly.")},
 }
