@@ -481,8 +481,8 @@ def page_summer(lang, p):
           "Polkujuoksua ja retkiä koko perheelle" if fi else "Trail running and family-friendly walks",
           "Uinti ja melonta Ylläsjärvellä" if fi else "Swimming and paddling on Lake Ylläsjärvi"]),
         ("yllas-kajo-1", "Kesäillat mökillä" if fi else "Summer evenings at the cabin",
-         "Lämmitä sauna, grillaa terassilla ja nauti valoisasta yöstä. Rauhallinen piha on täydellinen pitkien kesäiltojen viettoon." if fi else
-         "Heat up the sauna, grill on the terrace and enjoy the bright night. The peaceful yard is perfect for long summer evenings.",
+         "Lämmitä sauna, istu iltaa terassilla ja nauti valoisasta yöstä. Rauhallinen piha on täydellinen pitkien kesäiltojen viettoon." if fi else
+         "Heat up the sauna, relax on the terrace and enjoy the bright night. The peaceful yard is perfect for long summer evenings.",
          ["Oma terassi" if fi else "Private terrace",
           "Sauna aina käytettävissä" if fi else "Private sauna whenever you like",
           "Lemmikit tervetulleita" if fi else "Pets welcome"]),
