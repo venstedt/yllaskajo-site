@@ -295,7 +295,7 @@ def page_home(lang, p):
         ("ski", "Ladut ja polut lähellä" if fi else "Trails nearby",
          "Hiihtoladuille ja pyöräreiteille lähes ovelta." if fi else "Ski tracks and bike routes almost from the door."),
         ("sauna", "Oma sauna ja takka" if fi else "Private sauna & fireplace",
-         "Oma sauna lämpiää, ja takan ääressä on mukava rentoutua päivän jälkeen." if fi else "Warm up in your own sauna and unwind by the fireplace after the day."),
+         "Oma sauna lämpiää ja takan ääressä on mukava rentoutua päivän jälkeen." if fi else "Warm up in your own sauna and unwind by the fireplace after the day."),
         ("people", "Tilaa kuudelle" if fi else "Sleeps six",
          "Makuuhuone alakerrassa ja parvella vuoteet neljälle." if fi else "A bedroom downstairs and beds for four on the loft."),
         ("ev", "Sähköauton lataus" if fi else "EV charging",
@@ -304,10 +304,10 @@ def page_home(lang, p):
          "Sohvalle löytyy suojat koiraystävää varten." if fi else "Sofa covers provided for your four-legged friend."),
     ]
     extras = (["Kaksi etätyöpistettä", "Kuivauskaappi", "Lukittava varasto pyörille ja kelkoille",
-               "Suksien voiteluteline", "Terassi ja hiiligrilli", "Siivous sisältyy hintaan", "Ilmainen WiFi"]
+               "Suksien voiteluteline", "Terassi", "Siivous sisältyy hintaan", "Ilmainen WiFi"]
               if fi else
               ["Two remote-work desks", "Drying cabinet", "Lockable storage for bikes and snowmobiles",
-               "Ski waxing stand", "Terrace and charcoal grill", "Cleaning included", "Free WiFi"])
+               "Ski waxing stand", "Terrace", "Cleaning included", "Free WiFi"])
     feat_html = "".join(
         f'<div class="feature"><span class="feature-icon">{icon(i)}</span><div><strong>{a}</strong><span>{b}</span></div></div>'
         for i, a, b in features)
@@ -406,7 +406,7 @@ def page_cabin(lang, p):
           "Google TV / Chromecast ja nopea WiFi" if fi else "Google TV / Chromecast and fast WiFi",
           "Parvella kaksi työpistettä näytöin, näppäimistöin ja hiirin" if fi else "Two desks on the loft with monitors, keyboards and mice"]),
         ("Piha ja varasto" if fi else "Yard & storage",
-         ["Oma terassi ja hiiligrilli" if fi else "Private terrace and charcoal grill",
+         ["Oma terassi" if fi else "Private terrace",
           "Iso lukittava varasto pyörille ja moottorikelkoille" if fi else "Large lockable storage for bikes and snowmobiles",
           "Suksien voiteluteline ja kaksi pulkkaa" if fi else "Ski waxing stand and two sledges",
           "Puuvaja" if fi else "Woodshed"]),
@@ -483,7 +483,7 @@ def page_summer(lang, p):
         ("yllas-kajo-1", "Kesäillat mökillä" if fi else "Summer evenings at the cabin",
          "Lämmitä sauna, grillaa terassilla ja nauti valoisasta yöstä. Rauhallinen piha on täydellinen pitkien kesäiltojen viettoon." if fi else
          "Heat up the sauna, grill on the terrace and enjoy the bright night. The peaceful yard is perfect for long summer evenings.",
-         ["Oma terassi ja hiiligrilli" if fi else "Private terrace and charcoal grill",
+         ["Oma terassi" if fi else "Private terrace",
           "Sauna aina käytettävissä" if fi else "Private sauna whenever you like",
           "Lemmikit tervetulleita" if fi else "Pets welcome"]),
         ("tunturi_5", "Ruska" if fi else "Ruska – autumn colours",
