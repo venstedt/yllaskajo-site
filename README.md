@@ -13,7 +13,7 @@ Kaksikielinen (fi/en) staattinen sivusto GitHub Pagesiin. Tyyli noudattaa Ylläs
 2. Aja `python3 tools/build.py` – sivut päivittyvät.
 3. Commitoi ja pushaa.
 
-Luonnosvaiheessa sivuilla on `noindex` ja LUONNOS-merkki; ne poistetaan ennen julkaisua.
+Luonnostila: aseta `DRAFT = True` tiedostossa `tools/build.py`, niin sivuille tulee `noindex` ja LUONNOS-merkki.
 
 ## Saatavuuskalenteri (Varaa-sivu)
 
