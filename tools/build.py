@@ -540,8 +540,8 @@ def page_winter(lang, p):
          ("https://ski.yllas.fi/" if fi else "https://ski.yllas.fi/en/",
           "Tutustu Ylläksen hiihtokeskukseen" if fi else "Visit Ylläs Ski Resort")),
         ("tunturi_1", "Hiihto" if fi else "Cross-country skiing",
-         "Ylläksen laajat latuverkostot alkavat lähes ovelta: ladulle on alle puoli kilometriä. Latukahvilat palkitsevat matkalla." if fi else
-         "The extensive Ylläs ski-track network starts almost at your door: the nearest track is under 500 m away. Trail cafés reward you along the way.",
+         "Ylläksen laajat latuverkostot alkavat lähes ovelta. Latukahvilat palkitsevat matkalla." if fi else
+         "The extensive Ylläs ski-track network starts almost at your door. Trail cafés reward you along the way.",
          ["Ladut lähellä" if fi else "Ski tracks nearby",
           "Talvipyöräreitit samoilta kulmilta" if fi else "Winter fat-bike routes nearby",
           "Kuivauskaappi märille varusteille" if fi else "Drying cabinet for wet gear"]),
@@ -756,8 +756,8 @@ META = {
               "en": ("The cabin | Ylläs Kajo", "Spaces, amenities and photos: bedroom and loft for six, sauna, fireplace, remote-work desks and lockable storage.")},
     "summer": {"fi": ("Kesä ja ruska Ylläksellä | Ylläs Kajo", "Kesäloma Ylläksellä: bikepark, vaellus, yötön yö ja ruska. Mökki 1 km gondolilta."),
                "en": ("Summer & autumn in Ylläs | Ylläs Kajo", "Summer in Ylläs, Lapland: bike park, hiking, the midnight sun and autumn colours. Cabin 1 km from the gondola.")},
-    "winter": {"fi": ("Talvi Ylläksellä | Ylläs Kajo", "Laskettelu, hiihto ja revontulet: mökki 1 km gondolilta ja latu alle 500 m päässä."),
-               "en": ("Winter in Ylläs | Ylläs Kajo", "Skiing and northern lights in Lapland: cabin 1 km from the gondola, ski tracks under 500 m away.")},
+    "winter": {"fi": ("Talvi Ylläksellä | Ylläs Kajo", "Laskettelu, hiihto ja revontulet: mökki 1 km gondolilta ja ladut lähellä."),
+               "en": ("Winter in Ylläs | Ylläs Kajo", "Skiing and northern lights in Lapland: cabin 1 km from the gondola, ski tracks nearby.")},
     "book": {"fi": ("Varaa | Ylläs Kajo", "Varaa Ylläs Kajo Airbnb:stä tai Booking.comista tai kysy suoraan majoittajilta."),
              "en": ("Book | Ylläs Kajo", "Book Ylläs Kajo on Airbnb or Booking.com, or ask the hosts directly.")},
 }
