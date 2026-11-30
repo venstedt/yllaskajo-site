@@ -10,6 +10,7 @@ from html import escape
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://venstedt.github.io/yllaskajo-site"  # vaihdetaan, jos tulee oma verkkotunnus
+DRAFT = False  # True: sivuille LUONNOS-merkki ja noindex (ei hakukoneisiin)
 
 AIRBNB = {"fi": "https://www.airbnb.fi/rooms/1505850569308831000",
           "en": "https://www.airbnb.com/rooms/1505850569308831000"}
@@ -956,6 +957,8 @@ def render(key, lang):
     HERO_CSS.clear()
     body = BUILDERS[key](lang, p)
     hero_css = f"<style>{''.join(HERO_CSS)}</style>" if HERO_CSS else ""
+    robots = '<meta name="robots" content="noindex">\n' if DRAFT else ""
+    draft_note = f'<span class="draft-note">{t["draft"]}</span>\n' if DRAFT else ""
     ld = ""
     if key == "home":
         ld = f'''<script type="application/ld+json">{{"@context":"https://schema.org","@type":"VacationRental","name":"Ylläs Kajo","description":"{escape(desc)}","url":"{canonical}","image":"{SITE_URL}/assets/img/og.jpg","address":{{"@type":"PostalAddress","addressLocality":"Ylläsjärvi","postalCode":"95980","addressCountry":"FI"}},"containsPlace":{{"@type":"Accommodation","occupancy":{{"@type":"QuantitativeValue","maxValue":6}}}},"aggregateRating":{{"@type":"AggregateRating","ratingValue":"5.0","bestRating":"5","ratingCount":"5"}}}}</script>'''
@@ -966,8 +969,7 @@ def render(key, lang):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
-<meta name="robots" content="noindex">
-<link rel="canonical" href="{canonical}">
+{robots}<link rel="canonical" href="{canonical}">
 <link rel="alternate" hreflang="fi" href="{url_fi}">
 <link rel="alternate" hreflang="en" href="{url_en}">
 <link rel="alternate" hreflang="x-default" href="{url_en}">
@@ -995,8 +997,7 @@ def render(key, lang):
     <a class="lang" href="{href(other, key, lang)}" hreflang="{other}" lang="{other}" aria-label="{t["lang_switch_label"]}">{t["lang_switch"]}</a>
     <a class="btn btn-dark btn-book" href="{href(lang, "book", lang)}">{t["book_btn"]}</a>
 </div>
-<span class="draft-note">{t["draft"]}</span>
-{body}
+{draft_note}{body}
 <footer class="site-footer">
     <h2>Ylläs Kajo</h2>
     <p>{t["footer_tag"]}</p>
