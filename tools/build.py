@@ -295,11 +295,11 @@ def page_home(lang, p):
         ("ski", "Ladut ja polut lähellä" if fi else "Trails nearby",
          "Hiihtoladuille ja pyöräreiteille lähes ovelta." if fi else "Ski tracks and bike routes almost from the door."),
         ("sauna", "Oma sauna ja takka" if fi else "Private sauna & fireplace",
-         "Puulämmitteinen takka, sauna ja lattialämmitys." if fi else "Wood-burning fireplace, sauna and underfloor heating."),
+         "Oma sauna lämpiää, ja takan ääressä on mukava rentoutua päivän jälkeen." if fi else "Warm up in your own sauna and unwind by the fireplace after the day."),
         ("people", "Tilaa kuudelle" if fi else "Sleeps six",
          "Makuuhuone alakerrassa ja parvella vuoteet neljälle." if fi else "A bedroom downstairs and beds for four on the loft."),
         ("ev", "Sähköauton lataus" if fi else "EV charging",
-         "Latauspaikka pihassa, 10 € / 12 h." if fi else "Charger in the yard, €10 per 12 h."),
+         "Sähköauton voi ladata omassa pihassa pientä korvausta vastaan." if fi else "Charge your EV in the yard for a small fee."),
         ("pet", "Lemmikit tervetulleita" if fi else "Pets welcome",
          "Sohvalle löytyy suojat koiraystävää varten." if fi else "Sofa covers provided for your four-legged friend."),
     ]
@@ -413,7 +413,7 @@ def page_cabin(lang, p):
         ("Saapuminen ja pysäköinti" if fi else "Arrival & parking",
          ["Itsenäinen sisäänkirjautuminen avainlaatikolla" if fi else "Self check-in with a key box",
           "Ilmainen pysäköinti kahdelle autolle" if fi else "Free parking for two cars",
-          "Sähköauton lataus 10 € / 12 h" if fi else "EV charging €10 per 12 h"]),
+          "Sähköauton lataus pientä korvausta vastaan" if fi else "EV charging for a small fee"]),
     ]
     cards = "".join(f'<div class="fact-card"><h3>{h}</h3><ul>{"".join(f"<li>{i}</li>" for i in items)}</ul></div>'
                     for h, items in spaces)
