@@ -467,7 +467,7 @@ def page_summer(lang, p):
     fi = lang == "fi"
     blocks = [
         ("bikepark", "Pyöräily" if fi else "Mountain biking",
-         "Ylläksen bikepark valittiin Suomen parhaaksi vuosina 2024 ja 2025. Maastopolut alkavat lähes ovelta, ja pyörät mahtuvat lukittavaan varastoon yön ajaksi." if fi else
+         "Ylläksen bikepark valittiin Suomen parhaaksi vuosina 2024 ja 2025. Maastopolut alkavat lähes ovelta ja pyörät mahtuvat lukittavaan varastoon yön ajaksi." if fi else
          "The Ylläs bike park was voted Finland's best in 2024 and 2025. Trails start almost from the door, and bikes stay safe overnight in the lockable storage.",
          ["Gondoli ja bikepark noin 1 km päässä" if fi else "Gondola and bike park about 1 km away",
           "Maastopolut ja sorareitit Ylläksen ympäri" if fi else "Singletrack and gravel routes around Ylläs",
