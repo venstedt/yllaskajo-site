@@ -700,8 +700,8 @@ def page_book(lang, p):
         ("Sisältyykö siivous hintaan?" if fi else "Is cleaning included?",
          "Kyllä, loppusiivous sisältyy hintaan." if fi else "Yes, final cleaning is included in the price."),
         ("Saako lemmikin ottaa mukaan?" if fi else "Can I bring a pet?",
-         "Kyllä, lemmikit ovat tervetulleita erillisestä maksusta. Sohvalle löytyy suojat." if fi else
-         "Yes, pets are welcome for an additional fee. Sofa covers are provided."),
+         "Kyllä, lemmikit ovat tervetulleita. Sohvalle löytyy suojat." if fi else
+         "Yes, pets are welcome. Sofa covers are provided."),
         ("Sopiiko mökki lapsiperheille?" if fi else "Is the cabin suitable for families?",
          "Kyllä, kaikenikäiset lapset ovat tervetulleita, ja pihalla on kaksi pulkkaa. Huomaathan, että pinnasänkyä tai lisävuoteita ei ole saatavilla." if fi else
          "Yes, children of all ages are welcome and there are two sledges for the kids. Please note that cots and extra beds are not available."),
@@ -714,9 +714,9 @@ def page_book(lang, p):
     ]
     faq_html = "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in faq)
     rules = (["Enintään 6 henkeä", "Hiljaisuus klo 22–07", "Juhlat ja tapahtumat kielletty",
-              "Tupakointi kielletty", "Lemmikit sallittu lisämaksusta"] if fi else
+              "Tupakointi kielletty", "Lemmikit sallittu"] if fi else
              ["Maximum 6 guests", "Quiet hours 10 pm – 7 am", "No parties or events",
-              "No smoking", "Pets allowed for a fee"])
+              "No smoking", "Pets allowed"])
     return f'''{hero("Varaa" if fi else "Book your stay",
                  "Valitse sinulle sopiva varauskanava tai kysy suoraan meiltä." if fi else
                  "Choose the booking site that suits you, or ask us directly.",
