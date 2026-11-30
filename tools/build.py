@@ -15,6 +15,20 @@ AIRBNB = {"fi": "https://www.airbnb.fi/rooms/1505850569308831000",
           "en": "https://www.airbnb.com/rooms/1505850569308831000"}
 BOOKING = {"fi": "https://www.booking.com/hotel/fi/yllas-kajo.fi.html",
            "en": "https://www.booking.com/hotel/fi/yllas-kajo.en-gb.html"}
+# Arvosanat: päivitä nämä käsin Airbnb- ja Booking-sivuilta ja aja build.py.
+# Viimeksi tarkistettu Bookingista 30.11.2026.
+RATINGS = {
+    "airbnb": "5,0",            # Airbnb, tähdet 1–5
+    "booking": "9,3",           # Booking.com, kokonaisarvosana 1–10
+    "booking_location": "9,7",  # Booking.com, sijainti
+    "booking_host": "10",       # Booking.com, majoittajan arviopisteet
+}
+
+
+def rating(key):
+    return RATINGS[key]
+
+
 # Sähköpostiosoitetta ei kirjoiteta HTML:ään, jotta botit eivät poimi sitä.
 # Osoite kootaan selaimessa (ks. SCRIPT, emailAddress) vasta kun kävijä painaa nappia.
 
@@ -209,8 +223,8 @@ def reviews_block(lang, tag=None, limit=None):
         {"".join(cards)}
     </div>
     <div class="review-sources">
-        <a class="btn btn-line" href="{AIRBNB[lang]}" target="_blank" rel="noopener">★ 5,0 · {t["read_airbnb"]}</a>
-        <a class="btn btn-line" href="{BOOKING[lang]}" target="_blank" rel="noopener">9,2 · {t["read_booking"]}</a>
+        <a class="btn btn-line" href="{AIRBNB[lang]}" target="_blank" rel="noopener">★ {rating("airbnb")} · {t["read_airbnb"]}</a>
+        <a class="btn btn-line" href="{BOOKING[lang]}" target="_blank" rel="noopener">{rating("booking")} · {t["read_booking"]}</a>
     </div>
 </section>'''
 
@@ -226,10 +240,10 @@ def cta_block(lang):
 def trust_block(lang):
     t = T[lang]
     return f'''<div class="trust" aria-label="Arviot">
-    <a href="{AIRBNB[lang]}" target="_blank" rel="noopener"><strong>★ 5,0</strong><span>{t["rating_airbnb"]}</span></a>
-    <a href="{BOOKING[lang]}" target="_blank" rel="noopener"><strong>9,2</strong><span>{t["rating_booking"]}</span></a>
-    <div><strong>9,7</strong><span>{t["rating_location"]}</span></div>
-    <div><strong>10</strong><span>{t["rating_host"]}</span></div>
+    <a href="{AIRBNB[lang]}" target="_blank" rel="noopener"><strong>★ {rating("airbnb")}</strong><span>{t["rating_airbnb"]}</span></a>
+    <a href="{BOOKING[lang]}" target="_blank" rel="noopener"><strong>{rating("booking")}</strong><span>{t["rating_booking"]}</span></a>
+    <div><strong>{rating("booking_location")}</strong><span>{t["rating_location"]}</span></div>
+    <div><strong>{rating("booking_host")}</strong><span>{t["rating_host"]}</span></div>
 </div>'''
 
 
@@ -711,8 +725,8 @@ def page_book(lang, p):
 {availability_block(lang, p, aside=f'''<div class="avail-aside">
         <p class="avail-lead">{"Löytyikö sopivat päivät? Varaa haluamastasi palvelusta tai kysy suoraan meiltä." if fi else "Found dates that suit you? Book on your preferred site or ask us directly."}</p>
         <div class="channels channels-stack">
-            <a class="channel" href="{AIRBNB[lang]}" target="_blank" rel="noopener"><strong>Airbnb</strong><span>★ 5,0</span><span class="go">{"Varaa Airbnb:ssä" if fi else "Book on Airbnb"} →</span></a>
-            <a class="channel" href="{BOOKING[lang]}" target="_blank" rel="noopener"><strong>Booking.com</strong><span>9,2</span><span class="go">{"Varaa Bookingissa" if fi else "Book on Booking.com"} →</span></a>
+            <a class="channel" href="{AIRBNB[lang]}" target="_blank" rel="noopener"><strong>Airbnb</strong><span>★ {rating("airbnb")}</span><span class="go">{"Varaa Airbnb:ssä" if fi else "Book on Airbnb"} →</span></a>
+            <a class="channel" href="{BOOKING[lang]}" target="_blank" rel="noopener"><strong>Booking.com</strong><span>{rating("booking")}</span><span class="go">{"Varaa Bookingissa" if fi else "Book on Booking.com"} →</span></a>
             <div class="channel"><strong>{"Kysy meiltä" if fi else "Ask us"}</strong><span>{"Vastaamme yleensä tunnin sisällä." if fi else "We usually reply within an hour."}</span><span class="go">{email_button(lang, cls="btn btn-line")}</span></div>
         </div>
     </div>''')}
