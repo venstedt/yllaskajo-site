@@ -25,3 +25,15 @@ skriptillä `tools/fetch_availability.py`, joka hakee varaukset iCal-kalentereis
   Useampi osoite erotellaan rivinvaihdolla.
 - Tiedostoon tallentuu vain varattujen öiden päivämäärät, ei vieraiden nimiä eikä tapahtumien otsikoita.
 - Päivityksen voi ajaa heti: Actions → Päivitä saatavuus → Run workflow.
+
+## Kävijäseuranta (Umami)
+
+Sivusto käyttää [Umami Cloudin](https://cloud.umami.is) ilmaisversiota. Umami ei käytä evästeitä eikä tallenna henkilötietoja, joten evästebanneria ei tarvita.
+
+- Aseta Umamin Website ID muuttujaan `UMAMI_WEBSITE_ID` tiedostossa `tools/build.py` ja aja `python3 tools/build.py`. Tyhjänä seurantaskriptiä ei lisätä sivuille.
+- Skripti laskee käynnit vain osoitteesta `SITE_URL` (esikatselut ja paikalliset testit eivät näy tilastoissa).
+- Painikkeiden painallukset näkyvät Umamissa kohdassa Events:
+  - `Airbnb` ja `Booking.com`: siirtyminen varauskanavaan
+  - `Varaa-sivulle`: sivuston omat Varaa-painikkeet
+  - `Sähköposti`: sähköpostiosoitteen näyttäminen
+  - Ominaisuus `kohta` kertoo, missä painike oli (esim. `varaa-sivu`, `arviot`, `yläpalkki`, `alapalkki`).
