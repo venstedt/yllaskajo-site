@@ -15,7 +15,7 @@ DRAFT = False  # True: sivuille LUONNOS-merkki ja noindex (ei hakukoneisiin)
 # Umami-kävijäseuranta (cloud.umami.is, ilmaisversio). Evästeetön, joten evästebanneria ei tarvita.
 # Liitä tähän Umamin "Website ID" (Settings → Websites → Edit) ja aja build.py.
 # Tyhjänä seurantaskripti jätetään pois sivuilta.
-UMAMI_WEBSITE_ID = ""
+UMAMI_WEBSITE_ID = "ae9688c6-5759-4e09-925a-ab7355743402"
 
 AIRBNB = {"fi": "https://www.airbnb.fi/rooms/1505850569308831000",
           "en": "https://www.airbnb.com/rooms/1505850569308831000"}
