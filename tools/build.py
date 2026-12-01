@@ -12,6 +12,11 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://venstedt.github.io/yllaskajo-site"  # vaihdetaan, jos tulee oma verkkotunnus
 DRAFT = False  # True: sivuille LUONNOS-merkki ja noindex (ei hakukoneisiin)
 
+# Umami-kävijäseuranta (cloud.umami.is, ilmaisversio). Evästeetön, joten evästebanneria ei tarvita.
+# Liitä tähän Umamin "Website ID" (Settings → Websites → Edit) ja aja build.py.
+# Tyhjänä seurantaskripti jätetään pois sivuilta.
+UMAMI_WEBSITE_ID = ""
+
 AIRBNB = {"fi": "https://www.airbnb.fi/rooms/1505850569308831000",
           "en": "https://www.airbnb.com/rooms/1505850569308831000"}
 BOOKING = {"fi": "https://www.booking.com/hotel/fi/yllas-kajo.fi.html",
@@ -26,6 +31,11 @@ RATINGS = {
 }
 
 
+def track(event, where):
+    """Umami-tapahtuma painikkeelle: tapahtuman nimi ja kohta sivulla, jossa painiketta painettiin."""
+    return f' data-umami-event="{event}" data-umami-event-kohta="{where}"'
+
+
 def rating(key):
     return RATINGS[key]
 
@@ -34,12 +44,12 @@ def rating(key):
 # Osoite kootaan selaimessa (ks. SCRIPT, emailAddress) vasta kun kävijä painaa nappia.
 
 
-def email_button(lang, cls="btn btn-ghost", label=None, with_icon=True):
+def email_button(lang, cls="btn btn-ghost", label=None, with_icon=True, where="sivu"):
     t = T[lang]
     lbl = label or t["show_email"]
     ic = icon("mail") if with_icon else ""
     return (f'<button type="button" class="{cls} email-btn" data-subject="{escape(t["mail_subject"])}" '
-            f'data-copied="{escape(t["email_copied"])}">{ic}<span>{lbl}</span></button>')
+            f'data-copied="{escape(t["email_copied"])}"{track("Sähköposti", where)}>{ic}<span>{lbl}</span></button>')
 INSTAGRAM = "https://www.instagram.com/yllaskajo/"
 FACEBOOK = "https://www.facebook.com/profile.php?id=61579861190695"
 MAP = "https://www.google.com/maps/search/?api=1&query=Yll%C3%A4s%20Kajo%2C%20Yll%C3%A4sj%C3%A4rvi"
@@ -224,8 +234,8 @@ def reviews_block(lang, tag=None, limit=None):
         {"".join(cards)}
     </div>
     <div class="review-sources">
-        <a class="btn btn-line" href="{AIRBNB[lang]}" target="_blank" rel="noopener">★ {rating("airbnb")} · {t["read_airbnb"]}</a>
-        <a class="btn btn-line" href="{BOOKING[lang]}" target="_blank" rel="noopener">{rating("booking")} · {t["read_booking"]}</a>
+        <a class="btn btn-line" href="{AIRBNB[lang]}"{track("Airbnb", "arviot")} target="_blank" rel="noopener">★ {rating("airbnb")} · {t["read_airbnb"]}</a>
+        <a class="btn btn-line" href="{BOOKING[lang]}"{track("Booking.com", "arviot")} target="_blank" rel="noopener">{rating("booking")} · {t["read_booking"]}</a>
     </div>
 </section>'''
 
@@ -234,15 +244,15 @@ def cta_block(lang):
     t = T[lang]
     return f'''<aside class="cta" aria-labelledby="cta-title">
     <h2 id="cta-title">{t["cta_title"]}</h2>
-    <a class="btn" href="{href(lang, "book", lang)}">{icon("book")}{t["book_now"]} →</a>
+    <a class="btn" href="{href(lang, "book", lang)}"{track("Varaa-sivulle", "kehote")}>{icon("book")}{t["book_now"]} →</a>
 </aside>'''
 
 
 def trust_block(lang):
     t = T[lang]
     return f'''<div class="trust" aria-label="Arviot">
-    <a href="{AIRBNB[lang]}" target="_blank" rel="noopener"><strong>★ {rating("airbnb")}</strong><span>{t["rating_airbnb"]}</span></a>
-    <a href="{BOOKING[lang]}" target="_blank" rel="noopener"><strong>{rating("booking")}</strong><span>{t["rating_booking"]}</span></a>
+    <a href="{AIRBNB[lang]}"{track("Airbnb", "arvosanat")} target="_blank" rel="noopener"><strong>★ {rating("airbnb")}</strong><span>{t["rating_airbnb"]}</span></a>
+    <a href="{BOOKING[lang]}"{track("Booking.com", "arvosanat")} target="_blank" rel="noopener"><strong>{rating("booking")}</strong><span>{t["rating_booking"]}</span></a>
     <div><strong>{rating("booking_location")}</strong><span>{t["rating_location"]}</span></div>
     <div><strong>{rating("booking_host")}</strong><span>{t["rating_host"]}</span></div>
 </div>'''
@@ -288,7 +298,7 @@ def hero(title, lead, image, prefix, pill=None, actions="", short=False, winter_
 def page_home(lang, p):
     t = T[lang]
     fi = lang == "fi"
-    actions = (f'<a class="btn btn-dark" href="{href(lang, "book", lang)}">{icon("book")}{t["check_dates"]}</a>'
+    actions = (f'<a class="btn btn-dark" href="{href(lang, "book", lang)}"{track("Varaa-sivulle", "yläkuva")}>{icon("book")}{t["check_dates"]}</a>'
                f'<a class="btn btn-ghost" href="{href(lang, "cabin", lang)}">{t["see_cabin"]}</a>')
     features = [
         ("gondola", "1 km gondolille" if fi else "1 km to the gondola",
@@ -515,7 +525,7 @@ def page_summer(lang, p):
                  "Yötön yö, Suomen paras bikepark ja tunturipolut – kaikki kilometrin säteellä mökistä." if fi else
                  "The midnight sun, Finland's best bike park and fell trails – all within a kilometre or so of the cabin.",
                  "bike_1", p, pill="Kesäkuu–syyskuu" if fi else "June–September", short=True,
-                 actions=f'<a class="btn btn-dark" href="{href(lang, "book", lang)}">{icon("book")}{T[lang]["check_dates"]}</a>')}
+                 actions=f'<a class="btn btn-dark" href="{href(lang, "book", lang)}"{track("Varaa-sivulle", "yläkuva")}>{icon("book")}{T[lang]["check_dates"]}</a>')}
 <main id="sisalto">
 <section aria-labelledby="summer-title" style="padding-bottom:32px">
     <p class="eyebrow">{"Kesä Ylläs Kajossa" if fi else "Summer at Ylläs Kajo"}</p>
@@ -574,7 +584,7 @@ def page_winter(lang, p):
                  "Rinteet kilometrin päässä, latu lähes ovelta ja revontulet pihalla." if fi else
                  "Slopes a kilometre away, ski tracks almost from the door and northern lights in the yard.",
                  "tunturi_4", p, pill="Marraskuu–toukokuu" if fi else "November–May", short=True,
-                 actions=f'<a class="btn btn-dark" href="{href(lang, "book", lang)}">{icon("book")}{T[lang]["check_dates"]}</a>')}
+                 actions=f'<a class="btn btn-dark" href="{href(lang, "book", lang)}"{track("Varaa-sivulle", "yläkuva")}>{icon("book")}{T[lang]["check_dates"]}</a>')}
 <main id="sisalto">
 <section aria-labelledby="winter-title" style="padding-bottom:32px">
     <p class="eyebrow">{"Talvi Ylläs Kajossa" if fi else "Winter at Ylläs Kajo"}</p>
@@ -726,9 +736,9 @@ def page_book(lang, p):
 {availability_block(lang, p, aside=f'''<div class="avail-aside">
         <p class="avail-lead">{"Löytyikö sopivat päivät? Varaa haluamastasi palvelusta tai kysy suoraan meiltä." if fi else "Found dates that suit you? Book on your preferred site or ask us directly."}</p>
         <div class="channels channels-stack">
-            <a class="channel" href="{AIRBNB[lang]}" target="_blank" rel="noopener"><strong>Airbnb</strong><span>★ {rating("airbnb")}</span><span class="go">{"Varaa Airbnb:ssä" if fi else "Book on Airbnb"} →</span></a>
-            <a class="channel" href="{BOOKING[lang]}" target="_blank" rel="noopener"><strong>Booking.com</strong><span>{rating("booking")}</span><span class="go">{"Varaa Bookingissa" if fi else "Book on Booking.com"} →</span></a>
-            <div class="channel"><strong>{"Kysy meiltä" if fi else "Ask us"}</strong><span>{"Vastaamme yleensä tunnin sisällä." if fi else "We usually reply within an hour."}</span><span class="go">{email_button(lang, cls="btn btn-line")}</span></div>
+            <a class="channel" href="{AIRBNB[lang]}"{track("Airbnb", "varaa-sivu")} target="_blank" rel="noopener"><strong>Airbnb</strong><span>★ {rating("airbnb")}</span><span class="go">{"Varaa Airbnb:ssä" if fi else "Book on Airbnb"} →</span></a>
+            <a class="channel" href="{BOOKING[lang]}"{track("Booking.com", "varaa-sivu")} target="_blank" rel="noopener"><strong>Booking.com</strong><span>{rating("booking")}</span><span class="go">{"Varaa Bookingissa" if fi else "Book on Booking.com"} →</span></a>
+            <div class="channel"><strong>{"Kysy meiltä" if fi else "Ask us"}</strong><span>{"Vastaamme yleensä tunnin sisällä." if fi else "We usually reply within an hour."}</span><span class="go">{email_button(lang, cls="btn btn-line", where="varaa-sivu")}</span></div>
         </div>
     </div>''')}
 <section aria-labelledby="info-title" style="padding-top:0">
@@ -952,6 +962,7 @@ def render(key, lang):
         for k in ("cabin", "summer", "winter"))
     dock = "".join(
         f'<a href="{href(lang, k, lang)}" class="{"dock-book" if k == "book" else ""}"'
+        f'{track("Varaa-sivulle", "alapalkki") if k == "book" else ""}'
         f'{" aria-current=\"page\"" if k == key and k != "book" else ""}>{icon(k, "")}<span>{DOCK[lang][k]}</span></a>'
         for k in ("home", "cabin", "summer", "winter", "book"))
     HERO_CSS.clear()
@@ -959,6 +970,11 @@ def render(key, lang):
     hero_css = f"<style>{''.join(HERO_CSS)}</style>" if HERO_CSS else ""
     robots = '<meta name="robots" content="noindex">\n' if DRAFT else ""
     draft_note = f'<span class="draft-note">{t["draft"]}</span>\n' if DRAFT else ""
+    analytics = ""
+    if UMAMI_WEBSITE_ID:
+        domain = SITE_URL.split("//", 1)[1].split("/", 1)[0]
+        analytics = (f'<script defer src="https://cloud.umami.is/script.js" '
+                     f'data-website-id="{UMAMI_WEBSITE_ID}" data-domains="{domain}"></script>\n')
     ld = ""
     if key == "home":
         ld = f'''<script type="application/ld+json">{{"@context":"https://schema.org","@type":"VacationRental","name":"Ylläs Kajo","description":"{escape(desc)}","url":"{canonical}","image":"{SITE_URL}/assets/img/og.jpg","address":{{"@type":"PostalAddress","addressLocality":"Ylläsjärvi","postalCode":"95980","addressCountry":"FI"}},"containsPlace":{{"@type":"Accommodation","occupancy":{{"@type":"QuantitativeValue","maxValue":6}}}},"aggregateRating":{{"@type":"AggregateRating","ratingValue":"5.0","bestRating":"5","ratingCount":"5"}}}}</script>'''
@@ -969,7 +985,7 @@ def render(key, lang):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
 <meta name="description" content="{escape(desc)}">
-{robots}<link rel="canonical" href="{canonical}">
+{robots}{analytics}<link rel="canonical" href="{canonical}">
 <link rel="alternate" hreflang="fi" href="{url_fi}">
 <link rel="alternate" hreflang="en" href="{url_en}">
 <link rel="alternate" hreflang="x-default" href="{url_en}">
@@ -995,7 +1011,7 @@ def render(key, lang):
     <a class="brand" href="{href(lang, "home", lang)}">Ylläs Kajo</a>
     <nav class="toplinks" aria-label="{"Päävalikko" if lang == "fi" else "Main menu"}">{toplinks}</nav>
     <a class="lang" href="{href(other, key, lang)}" hreflang="{other}" lang="{other}" aria-label="{t["lang_switch_label"]}">{t["lang_switch"]}</a>
-    <a class="btn btn-dark btn-book" href="{href(lang, "book", lang)}">{t["book_btn"]}</a>
+    <a class="btn btn-dark btn-book" href="{href(lang, "book", lang)}"{track("Varaa-sivulle", "yläpalkki")}>{t["book_btn"]}</a>
 </div>
 {draft_note}{body}
 <footer class="site-footer">
@@ -1006,7 +1022,7 @@ def render(key, lang):
         <a href="{FACEBOOK}" target="_blank" rel="noopener" aria-label="Facebook">{icon("facebook", "")}</a>
     </div>
     <p>{t["footer_hosts"]}</p>
-    <p>{email_button(lang, cls="email-link", with_icon=False)}</p>
+    <p>{email_button(lang, cls="email-link", with_icon=False, where="alatunniste")}</p>
     <p>Ylläsjärvi, {"Lappi" if lang == "fi" else "Finnish Lapland"}</p>
 </footer>
 <nav class="dock" aria-label="{"Sivut" if lang == "fi" else "Pages"}">{dock}</nav>
