@@ -335,7 +335,7 @@
         .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(data => {
             const now = Date.now();
-            if (now - Date.parse(data.updated) > 15 * 36e5) return;  // vanhentunutta ennustetta ei näytetä
+            if (now - Date.parse(data.updated) > 24 * 36e5) return;  // vanhentunutta ennustetta ei näytetä
             const nights = data.nights.filter(n => Date.parse(n.end) > now);
             // Aamuyöllä kuluva yö alkoi eilen; muuten "tänä yönä" on tämän päivän ilta.
             const today = localDate(now), yesterday = localDate(now - 864e5);

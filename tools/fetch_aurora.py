@@ -11,6 +11,7 @@ epäonnistuu, vanha tiedosto jää paikalleen, ja sivu piilottaa sen, kun se van
 """
 import json
 import math
+import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -23,6 +24,7 @@ OUT = Path(__file__).resolve().parent.parent / "assets" / "aurora.json"
 LAT, LON = 67.55, 24.22  # Ylläsjärven puoli Ylläksestä
 UTC = timezone.utc
 HOUR = timedelta(hours=1)
+MIN_AGE = timedelta(hours=2, minutes=30)  # tuoreempaa ennustetta ei haeta uudelleen (ohitus: --force)
 
 KP_URL = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json"
 FMI_URL = "https://opendata.fmi.fi/wfs"
@@ -131,10 +133,16 @@ def build_nights(kp, clouds, now):
 
 def main():
     now = datetime.now(UTC)
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else None
+    if old and "--force" not in sys.argv:
+        age = now - datetime.fromisoformat(old["updated"].replace("Z", "+00:00"))
+        if age < MIN_AGE:
+            print("Ennuste on tuore, ei haeta uudelleen")
+            return
     kp = parse_kp(get(KP_URL))
     clouds = fetch_clouds(now.replace(minute=0, second=0, microsecond=0), now + timedelta(hours=87))
     nights = build_nights(kp, clouds, now)
-    if not nights and OUT.exists() and not json.loads(OUT.read_text(encoding="utf-8"))["nights"]:
+    if not nights and old and not old["nights"]:
         print("Ei pimeitä öitä, ei muutoksia")
         return
     data = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "nights": nights}
