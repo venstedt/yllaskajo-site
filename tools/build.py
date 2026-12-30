@@ -22,11 +22,11 @@ AIRBNB = {"fi": "https://www.airbnb.fi/rooms/1505850569308831000",
 BOOKING = {"fi": "https://www.booking.com/hotel/fi/yllas-kajo.fi.html",
            "en": "https://www.booking.com/hotel/fi/yllas-kajo.en-gb.html"}
 # Arvosanat: päivitä nämä käsin Airbnb- ja Booking-sivuilta ja aja build.py.
-# Viimeksi tarkistettu Bookingista 30.11.2026.
+# Viimeksi tarkistettu 30.12.2026.
 RATINGS = {
     "airbnb": "5,0",            # Airbnb, tähdet 1–5
-    "booking": "9,3",           # Booking.com, kokonaisarvosana 1–10
-    "booking_location": "9,7",  # Booking.com, sijainti
+    "booking": "9,4",           # Booking.com, kokonaisarvosana 1–10
+    "booking_location": "9,8",  # Booking.com, sijainti
     "booking_host": "10",       # Booking.com, majoittajan arviopisteet
 }
 
