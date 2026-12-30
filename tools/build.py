@@ -686,7 +686,7 @@ AURORA_SCRIPT = """<script>
 
 def availability_block(lang, p, aside=""):
     """Saatavuuskalenteri. Varatut yöt tulevat tiedostosta assets/availability.json,
-    jonka GitHub Actions päivittää tunneittain (tools/fetch_availability.py)."""
+    jonka GitHub Actions päivittää säännöllisesti (tools/fetch_availability.py)."""
     fi = lang == "fi"
     prev_l, next_l = ("Edellinen kuukausi", "Seuraava kuukausi") if fi else ("Previous month", "Next month")
     return f'''<section aria-labelledby="avail-title">

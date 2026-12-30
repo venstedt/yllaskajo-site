@@ -1,10 +1,13 @@
-# Päivittää Varaa-sivun saatavuuskalenterin (assets/availability.json)
-# Ylläs Kajon kalenterista. Kalenterin iCal-osoite on repon salaisuudessa ICAL_URLS.
-name: Päivitä saatavuus
+# Päivittää Varaa-sivun saatavuuskalenterin (assets/availability.json) Ylläs Kajon kalenterista
+# ja Talvi-sivun revontuliennusteen (assets/aurora.json) NOAA:n ja Ilmatieteen laitoksen datasta.
+# Kalenterin iCal-osoite on repon salaisuudessa ICAL_URLS.
+name: Päivitä saatavuus ja revontuliennuste
 
 on:
   schedule:
-    - cron: "17 * * * *"   # kerran tunnissa
+    # GitHub jättää suurimman osan ajastetuista ajoista väliin (tunnin ajastus toteutui noin
+    # 7 tunnin välein), joten yritetään 10 minuutin välein. Commit syntyy vain muutoksista.
+    - cron: "7-59/10 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,11 +20,16 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # Ennuste haetaan vain, jos edellinen on yli 2,5 tuntia vanha. Virhe ei estä kalenterin päivitystä.
+      - name: Hae revontuliennuste
+        continue-on-error: true
+        run: python3 tools/fetch_aurora.py ${{ github.event_name == 'workflow_dispatch' && '--force' || '' }}
       - name: Hae varaukset
         env:
           ICAL_URLS: ${{ secrets.ICAL_URLS }}
@@ -32,13 +40,20 @@ jobs:
           fi
           python3 tools/fetch_availability.py
       - name: Tallenna muutokset
+        if: ${{ !cancelled() }}   # ennuste tallennetaan, vaikka kalenterin haku epäonnistuisi
         run: |
-          if [ -z "$(git status --porcelain -- assets/availability.json)" ]; then
+          git add assets/availability.json assets/aurora.json
+          if git diff --cached --quiet; then
             echo "Ei muutoksia"
             exit 0
           fi
+          if git diff --cached --quiet -- assets/availability.json; then
+            msg="Päivitä revontuliennuste"
+          else
+            msg="Päivitä saatavuus"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
-          git add assets/availability.json
-          git commit -m "Päivitä saatavuus"
+          git commit -m "$msg"
+          git pull --rebase
           git push

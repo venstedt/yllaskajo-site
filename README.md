@@ -18,18 +18,18 @@ Luonnostila: aseta `DRAFT = True` tiedostossa `tools/build.py`, niin sivuille tu
 ## Saatavuuskalenteri (Varaa-sivu)
 
 Varaa-sivun kalenteri lukee varatut yöt tiedostosta `assets/availability.json`.
-GitHub Actions -työnkulku `.github/workflows/availability.yml` päivittää sen kerran tunnissa
-skriptillä `tools/fetch_availability.py`, joka hakee varaukset iCal-kalentereista.
+GitHub Actions -työnkulku `.github/workflows/availability.yml` yrittää päivitystä 10 minuutin
+välein (GitHub jättää osan ajoista väliin) skriptillä `tools/fetch_availability.py`, joka hakee varaukset iCal-kalentereista.
 
 - Kalenterien iCal-osoitteet ovat repon salaisuudessa `ICAL_URLS` (Settings → Secrets and variables → Actions).
   Useampi osoite erotellaan rivinvaihdolla.
 - Tiedostoon tallentuu vain varattujen öiden päivämäärät, ei vieraiden nimiä eikä tapahtumien otsikoita.
-- Päivityksen voi ajaa heti: Actions → Päivitä saatavuus → Run workflow.
+- Päivityksen voi ajaa heti: Actions → Päivitä saatavuus ja revontuliennuste → Run workflow.
 
 ## Revontuliennuste (Talvi-sivu)
 
-Talvi-sivun ennuste ja etusivun linkki lukevat tiedoston `assets/aurora.json`. Työnkulku
-`.github/workflows/aurora.yml` päivittää sen noin kolmen tunnin välein (GitHubin ruuhkassa harvemmin) skriptillä `tools/fetch_aurora.py`.
+Talvi-sivun ennuste ja etusivun linkki lukevat tiedoston `assets/aurora.json`. Sama työnkulku kuin
+saatavuudella (`.github/workflows/availability.yml`) päivittää sen noin kolmen tunnin välein (GitHubin ruuhkassa harvemmin) skriptillä `tools/fetch_aurora.py`.
 
 - Aktiivisuus: NOAA SWPC:n Kp-ennuste. Pilvisyys: Ilmatieteen laitoksen avoin data (CC BY 4.0, lähde mainitaan sivulla).
 - Arvion rajat (Kp, pilvisyys, pimeys) ovat vakioina skriptin alussa.
