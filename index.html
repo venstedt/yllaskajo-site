@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=533ac286">
+<link rel="stylesheet" href="assets/site.css?v=b72ad463">
 <style>.hero{background-image:url('assets/img/yllas-kajo-11.jpg')}@media (min-width:700px){.hero{background-image:url('assets/img/yllas-kajo-11-hero.jpg')}}.hero.winter{background-image:url('assets/img/drone_1.jpg')}@media (min-width:700px){.hero.winter{background-image:url('assets/img/drone_1-hero.jpg')}}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VacationRental","name":"Ylläs Kajo","description":"Kodikas paritalohuoneisto kuudelle Ylläsjärvellä: oma sauna, takka, ladut ja polut lähellä, 1 km gondolille. Arvio 5,0 Airbnb:ssä.","url":"https://venstedt.github.io/yllaskajo-site/","image":"https://venstedt.github.io/yllaskajo-site/assets/img/og.jpg","address":{"@type":"PostalAddress","addressLocality":"Ylläsjärvi","postalCode":"95980","addressCountry":"FI"},"containsPlace":{"@type":"Accommodation","occupancy":{"@type":"QuantitativeValue","maxValue":6}},"aggregateRating":{"@type":"AggregateRating","ratingValue":"5.0","bestRating":"5","ratingCount":"5"}}</script>
 </head>
@@ -49,6 +49,8 @@
     <div><strong>9,7</strong><span>Sijainti (Booking)</span></div>
     <div><strong>10</strong><span>Majoittaja (Booking)</span></div>
 </div>
+<a class="aurora-link" href="talvi.html#revontulet" data-aurora="assets/aurora.json" hidden>
+    <span>Hyvä mahdollisuus nähdä revontulia Ylläksellä tänä yönä</span><strong>Katso ennuste →</strong></a>
 <section aria-labelledby="features-title">
     <p class="eyebrow">Mökki lyhyesti</p>
     <h2 class="title" id="features-title">Kaikki mitä lomalla tarvitsee</h2>
@@ -307,6 +309,61 @@
     if (hero && hero.dataset.winter && !summer) hero.classList.add('winter');
     const seasons = document.getElementById('seasons');
     if (seasons && !summer) seasons.prepend(seasons.querySelector('[data-season="winter"]'));
+})();
+</script>
+<script>
+(() => {
+    const el = document.querySelector('[data-aurora]');
+    if (!el) return;
+    const fi = document.documentElement.lang === 'fi';
+    const zone = { timeZone: 'Europe/Helsinki' };
+    const T = fi ? {
+        level: { low: 'Pieni', moderate: 'Kohtalainen', good: 'Hyvä' }, chance: 'mahdollisuus',
+        activity: { low: 'heikko', moderate: 'kohtalainen', high: 'voimakas' },
+        sky: { clear: 'selkeää', partly: 'puolipilvistä', cloudy: 'pilvistä' },
+        rows: ['Aktiivisuus', 'Taivas', 'Selkeintä'], tonight: 'Tänä yönä', tomorrow: 'Huomenna', at: 'klo ', updated: 'Päivitetty',
+    } : {
+        level: { low: 'Low', moderate: 'Moderate', good: 'Good' }, chance: 'chance',
+        activity: { low: 'low', moderate: 'moderate', high: 'high' },
+        sky: { clear: 'clear', partly: 'partly cloudy', cloudy: 'cloudy' },
+        rows: ['Activity', 'Sky', 'Clearest'], tonight: 'Tonight', tomorrow: 'Tomorrow', at: '', updated: 'Updated',
+    };
+    const loc = fi ? 'fi-FI' : 'en-GB';
+    const hour = t => new Intl.DateTimeFormat('en-GB', { ...zone, hour: '2-digit', hourCycle: 'h23' }).format(new Date(t));
+    const localDate = t => new Intl.DateTimeFormat('en-CA', { ...zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+    fetch(el.dataset.aurora + '?v=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' })
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(data => {
+            const now = Date.now();
+            if (now - Date.parse(data.updated) > 15 * 36e5) return;  // vanhentunutta ennustetta ei näytetä
+            const nights = data.nights.filter(n => Date.parse(n.end) > now);
+            // Aamuyöllä kuluva yö alkoi eilen; muuten "tänä yönä" on tämän päivän ilta.
+            const today = localDate(now), yesterday = localDate(now - 864e5);
+            const tonight = nights[0] && (nights[0].date === today || nights[0].date === yesterday) ? nights[0] : null;
+            if (!tonight) return;
+            if (el.tagName === 'A') { el.hidden = tonight.level !== 'good'; return; }
+            el.querySelector('.aurora-nights').innerHTML = nights.map(n => {
+                const noon = new Date(n.date + 'T12:00:00Z');
+                const day = new Intl.DateTimeFormat(loc, { ...zone, weekday: 'long' }).format(noon);
+                const label = n === tonight ? T.tonight
+                    : n.date === localDate(now + 864e5) && tonight.date === today ? T.tomorrow
+                    : day.charAt(0).toUpperCase() + day.slice(1);
+                const date = new Intl.DateTimeFormat(loc, { ...zone, day: 'numeric', month: 'numeric' }).format(noon);
+                const steps = { low: 1, moderate: 2, good: 3 }[n.level];
+                const rows = [`${T.activity[n.activity]} (Kp ${String(n.kp).replace('.', fi ? ',' : '.')})`,
+                    `${T.sky[n.sky]} (${n.cloud} %)`,
+                    `${T.at}${hour(n.best[0])}–${hour(n.best[1])}`];
+                return `<article class="aurora-night"><h3>${label} <small>${date}</small></h3>
+                    <p class="aurora-level"><strong>${T.level[n.level]}</strong> ${T.chance}</p>
+                    <div class="aurora-meter" aria-hidden="true">${[1, 2, 3].map(i => `<i${i <= steps ? ' class="on"' : ''}></i>`).join('')}</div>
+                    <dl>${rows.map((v, i) => i === 2 && n.sky === 'cloudy' ? '' : `<div><dt>${T.rows[i]}</dt><dd>${v}</dd></div>`).join('')}</dl></article>`;
+            }).join('');
+            el.querySelector('.aurora-updated').textContent = `${T.updated} ${new Intl.DateTimeFormat(loc,
+                { ...zone, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(data.updated))}.`;
+            el.hidden = false;
+            if (location.hash === '#revontulet') el.scrollIntoView();
+        })
+        .catch(() => {});
 })();
 </script>
 </body>

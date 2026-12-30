@@ -26,6 +26,16 @@ skriptillä `tools/fetch_availability.py`, joka hakee varaukset iCal-kalentereis
 - Tiedostoon tallentuu vain varattujen öiden päivämäärät, ei vieraiden nimiä eikä tapahtumien otsikoita.
 - Päivityksen voi ajaa heti: Actions → Päivitä saatavuus → Run workflow.
 
+## Revontuliennuste (Talvi-sivu)
+
+Talvi-sivun ennuste ja etusivun linkki lukevat tiedoston `assets/aurora.json`. Työnkulku
+`.github/workflows/aurora.yml` päivittää sen kolmen tunnin välein skriptillä `tools/fetch_aurora.py`.
+
+- Aktiivisuus: NOAA SWPC:n Kp-ennuste. Pilvisyys: Ilmatieteen laitoksen avoin data (CC BY 4.0, lähde mainitaan sivulla).
+- Arvion rajat (Kp, pilvisyys, pimeys) ovat vakioina skriptin alussa.
+- Etusivun linkki näkyy vain, kun tulevan yön mahdollisuus on hyvä.
+- Ennuste piiloutuu, kun öitä ei ole tarpeeksi pimeinä (noin huhtikuun lopusta elokuun puoliväliin) tai kun tiedot ovat yli 15 tuntia vanhoja.
+
 ## Kävijäseuranta (Umami)
 
 Sivusto käyttää [Umami Cloudin](https://cloud.umami.is) ilmaisversiota. Umami ei käytä evästeitä eikä tallenna henkilötietoja, joten evästebanneria ei tarvita.

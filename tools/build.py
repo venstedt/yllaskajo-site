@@ -357,6 +357,7 @@ def page_home(lang, p):
                  actions=actions, winter_image="drone_1")}
 <main id="sisalto">
 {trust_block(lang)}
+{aurora_link(lang, p)}
 <section aria-labelledby="features-title">
     <p class="eyebrow">{"Mökki lyhyesti" if fi else "At a glance"}</p>
     <h2 class="title" id="features-title">{"Kaikki mitä lomalla tarvitsee" if fi else "Everything you need for a great holiday"}</h2>
@@ -580,6 +581,8 @@ def page_winter(lang, p):
     {img(im, h, p, "-800")}
     <div><h2>{h}</h2><p>{txt}</p><ul>{"".join(f"<li>{x}</li>" for x in items)}</ul>{more}</div>
 </section>'''
+        if im == "revot_3":
+            html += aurora_block(lang, p)
     return f'''{hero("Talvi Ylläksellä" if fi else "Winter in Ylläs",
                  "Rinteet kilometrin päässä, latu lähes ovelta ja revontulet pihalla." if fi else
                  "Slopes a kilometre away, ski tracks almost from the door and northern lights in the yard.",
@@ -596,6 +599,86 @@ def page_winter(lang, p):
 {reviews_block(lang, tag="winter")}
 {cta_block(lang)}
 </main>'''
+
+
+def aurora_block(lang, p):
+    """Revontuliennuste Talvi-sivulle. Piilossa, kunnes AURORA_SCRIPT saa tuoreen ennusteen
+    tiedostosta assets/aurora.json (tools/fetch_aurora.py)."""
+    fi = lang == "fi"
+    fmi = "https://www.ilmatieteenlaitos.fi/revontulet-ja-avaruussaa" if fi else "https://en.ilmatieteenlaitos.fi/auroras-and-space-weather"
+    return f'''<section id="revontulet" class="aurora" aria-labelledby="aurora-title" data-aurora="{p}assets/aurora.json" hidden>
+    <p class="eyebrow">{"Revontuliennuste" if fi else "Aurora forecast"}</p>
+    <h2 class="title" id="aurora-title">{"Näkyykö Ylläksellä revontulia?" if fi else "Will the northern lights show over Ylläs?"}</h2>
+    <p class="lead">{"Arvio yhdistää revontulten aktiivisuuden ja pilvisyyden Ylläksellä. Taivas voi yllättää, joten pihalle kannattaa kurkistaa muulloinkin." if fi else
+    "The outlook combines aurora activity with cloud cover over Ylläs. The sky can surprise you, so it is always worth a peek outside."}</p>
+    <div class="aurora-nights"></div>
+    <p class="aurora-source"><span class="aurora-updated"></span> {"Lähteet" if fi else "Sources"}: <a href="{fmi}" target="_blank" rel="noopener">{"Ilmatieteen laitos" if fi else "Finnish Meteorological Institute"}</a> (CC BY 4.0), <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>. {"Arvio on suuntaa-antava." if fi else "The outlook is indicative only."}</p>
+    <a class="btn btn-line split-link" href="{fmi}" target="_blank" rel="noopener">{"Katso tilanne juuri nyt" if fi else "See live activity"} →</a>
+</section>'''
+
+
+def aurora_link(lang, p):
+    """Etusivun linkki ennusteeseen; näkyy vain, kun kuluvan tai tulevan yön mahdollisuus on hyvä."""
+    fi = lang == "fi"
+    return f'''<a class="aurora-link" href="{href(lang, "winter", lang)}#revontulet" data-aurora="{p}assets/aurora.json" hidden>
+    <span>{"Hyvä mahdollisuus nähdä revontulia Ylläksellä tänä yönä" if fi else "Good chance of northern lights over Ylläs tonight"}</span><strong>{"Katso ennuste" if fi else "See the forecast"} →</strong></a>'''
+
+
+AURORA_SCRIPT = """<script>
+(() => {
+    const el = document.querySelector('[data-aurora]');
+    if (!el) return;
+    const fi = document.documentElement.lang === 'fi';
+    const zone = { timeZone: 'Europe/Helsinki' };
+    const T = fi ? {
+        level: { low: 'Pieni', moderate: 'Kohtalainen', good: 'Hyvä' }, chance: 'mahdollisuus',
+        activity: { low: 'heikko', moderate: 'kohtalainen', high: 'voimakas' },
+        sky: { clear: 'selkeää', partly: 'puolipilvistä', cloudy: 'pilvistä' },
+        rows: ['Aktiivisuus', 'Taivas', 'Selkeintä'], tonight: 'Tänä yönä', tomorrow: 'Huomenna', at: 'klo ', updated: 'Päivitetty',
+    } : {
+        level: { low: 'Low', moderate: 'Moderate', good: 'Good' }, chance: 'chance',
+        activity: { low: 'low', moderate: 'moderate', high: 'high' },
+        sky: { clear: 'clear', partly: 'partly cloudy', cloudy: 'cloudy' },
+        rows: ['Activity', 'Sky', 'Clearest'], tonight: 'Tonight', tomorrow: 'Tomorrow', at: '', updated: 'Updated',
+    };
+    const loc = fi ? 'fi-FI' : 'en-GB';
+    const hour = t => new Intl.DateTimeFormat('en-GB', { ...zone, hour: '2-digit', hourCycle: 'h23' }).format(new Date(t));
+    const localDate = t => new Intl.DateTimeFormat('en-CA', { ...zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+    fetch(el.dataset.aurora + '?v=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' })
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(data => {
+            const now = Date.now();
+            if (now - Date.parse(data.updated) > 15 * 36e5) return;  // vanhentunutta ennustetta ei näytetä
+            const nights = data.nights.filter(n => Date.parse(n.end) > now);
+            // Aamuyöllä kuluva yö alkoi eilen; muuten "tänä yönä" on tämän päivän ilta.
+            const today = localDate(now), yesterday = localDate(now - 864e5);
+            const tonight = nights[0] && (nights[0].date === today || nights[0].date === yesterday) ? nights[0] : null;
+            if (!tonight) return;
+            if (el.tagName === 'A') { el.hidden = tonight.level !== 'good'; return; }
+            el.querySelector('.aurora-nights').innerHTML = nights.map(n => {
+                const noon = new Date(n.date + 'T12:00:00Z');
+                const day = new Intl.DateTimeFormat(loc, { ...zone, weekday: 'long' }).format(noon);
+                const label = n === tonight ? T.tonight
+                    : n.date === localDate(now + 864e5) && tonight.date === today ? T.tomorrow
+                    : day.charAt(0).toUpperCase() + day.slice(1);
+                const date = new Intl.DateTimeFormat(loc, { ...zone, day: 'numeric', month: 'numeric' }).format(noon);
+                const steps = { low: 1, moderate: 2, good: 3 }[n.level];
+                const rows = [`${T.activity[n.activity]} (Kp ${String(n.kp).replace('.', fi ? ',' : '.')})`,
+                    `${T.sky[n.sky]} (${n.cloud} %)`,
+                    `${T.at}${hour(n.best[0])}–${hour(n.best[1])}`];
+                return `<article class="aurora-night"><h3>${label} <small>${date}</small></h3>
+                    <p class="aurora-level"><strong>${T.level[n.level]}</strong> ${T.chance}</p>
+                    <div class="aurora-meter" aria-hidden="true">${[1, 2, 3].map(i => `<i${i <= steps ? ' class="on"' : ''}></i>`).join('')}</div>
+                    <dl>${rows.map((v, i) => i === 2 && n.sky === 'cloudy' ? '' : `<div><dt>${T.rows[i]}</dt><dd>${v}</dd></div>`).join('')}</dl></article>`;
+            }).join('');
+            el.querySelector('.aurora-updated').textContent = `${T.updated} ${new Intl.DateTimeFormat(loc,
+                { ...zone, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(data.updated))}.`;
+            el.hidden = false;
+            if (location.hash === '#revontulet') el.scrollIntoView();
+        })
+        .catch(() => {});
+})();
+</script>"""
 
 
 def availability_block(lang, p, aside=""):
@@ -1027,6 +1110,7 @@ def render(key, lang):
 </footer>
 <nav class="dock" aria-label="{"Sivut" if lang == "fi" else "Pages"}">{dock}</nav>
 {SCRIPT}
+{AURORA_SCRIPT if key in ("home", "winter") else ""}
 </body>
 </html>
 '''
