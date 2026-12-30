@@ -609,8 +609,7 @@ def aurora_block(lang, p):
     fmi = "https://www.ilmatieteenlaitos.fi/revontulet-ja-avaruussaa" if fi else "https://en.ilmatieteenlaitos.fi/auroras-and-space-weather"
     return f'''<div class="aurora" role="group" aria-label="{"Revontuliennuste Ylläkselle" if fi else "Aurora forecast for Ylläs"}" data-aurora="{p}assets/aurora.json" hidden>
     <div class="aurora-nights"></div>
-    <p class="aurora-source"><a href="{fmi}" target="_blank" rel="noopener">{"Katso tilanne juuri nyt" if fi else "See live activity"} →</a><br>
-    {"Suuntaa-antava arvio." if fi else "Indicative only."} <span class="aurora-updated"></span> {"Lähteet: Ilmatieteen laitos" if fi else "Sources: Finnish Meteorological Institute"} (CC BY 4.0), <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>.</p>
+    <p class="aurora-source">{"Suuntaa-antava arvio." if fi else "Indicative only."} <span class="aurora-updated"></span> {"Lähteet" if fi else "Sources"}: <a href="{fmi}" target="_blank" rel="noopener">{"Ilmatieteen laitos" if fi else "Finnish Meteorological Institute"}</a> (CC BY 4.0), <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>.</p>
 </div>'''
 
 

@@ -558,7 +558,6 @@ section {
 .aurora-night dt { opacity: .8; }
 .aurora-night dd { margin: 0; font-weight: 600; text-align: right; }
 .split .aurora-source { margin: 12px 0 0; font-size: .78rem; }
-.aurora-source a:first-child { font-size: .92rem; font-weight: 700; }
 @media (min-width: 860px) {
     /* Kuva venyy tekstin ja ennusteen korkuiseksi. Luokan lisää AURORA_SCRIPT, kun ennuste näkyy. */
     .split.has-aurora { align-items: stretch; }
