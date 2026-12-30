@@ -560,9 +560,7 @@ def page_winter(lang, p):
         ("revot_3", "Revontulet ja kaamos" if fi else "Northern lights & polar night",
          "Kirkkaina öinä revontulet näkyvät suoraan pihalta. Joulukuun kaamoksessa päivät ovat sinisiä ja tunnelma on ainutlaatuinen." if fi else
          "On clear nights the aurora can be seen right from the yard. In December's polar night the days glow blue and the atmosphere is unique.",
-         ["Rauhallinen piha revontulien katseluun" if fi else "A quiet yard for aurora watching",
-          "Joulu ja uusivuosi Lapissa" if fi else "Christmas and New Year in Lapland",
-          "Moottorikelkka- ja husky-safarit lähistöllä" if fi else "Snowmobile and husky safaris nearby"]),
+         []),  # luettelon tilalla on revontuliennuste
         ("yllas-kajo-32", "Lämmin koti pakkasen jälkeen" if fi else "A warm home after the cold",
          "Takka, sauna ja lattialämmitys pitävät huolen, että −30 asteen päivän jälkeen on hyvä palata kotiin." if fi else
          "The fireplace, sauna and underfloor heating make coming home after a −30°C day a pleasure.",
@@ -577,12 +575,15 @@ def page_winter(lang, p):
         if link:
             url, label = link[0]
             more = f'<a class="btn btn-line split-link" href="{url}" target="_blank" rel="noopener">{label} →</a>'
-        html += f'''<section class="split{flip}">
-    {img(im, h, p, "-800")}
-    <div><h2>{h}</h2><p>{txt}</p><ul>{"".join(f"<li>{x}</li>" for x in items)}</ul>{more}</div>
-</section>'''
+        attrs = ""
         if im == "revot_3":
-            html += aurora_block(lang, p)
+            attrs = ' id="revontulet"'
+            more = aurora_block(lang, p)
+        ul = f'<ul>{"".join(f"<li>{x}</li>" for x in items)}</ul>' if items else ""
+        html += f'''<section class="split{flip}"{attrs}>
+    {img(im, h, p, "-800")}
+    <div><h2>{h}</h2><p>{txt}</p>{ul}{more}</div>
+</section>'''
     return f'''{hero("Talvi Ylläksellä" if fi else "Winter in Ylläs",
                  "Rinteet kilometrin päässä, latu lähes ovelta ja revontulet pihalla." if fi else
                  "Slopes a kilometre away, ski tracks almost from the door and northern lights in the yard.",
@@ -602,19 +603,15 @@ def page_winter(lang, p):
 
 
 def aurora_block(lang, p):
-    """Revontuliennuste Talvi-sivulle. Piilossa, kunnes AURORA_SCRIPT saa tuoreen ennusteen
-    tiedostosta assets/aurora.json (tools/fetch_aurora.py)."""
+    """Revontuliennuste Talvi-sivun revontulikappaleeseen. Piilossa, kunnes AURORA_SCRIPT saa tuoreen
+    ennusteen tiedostosta assets/aurora.json (tools/fetch_aurora.py)."""
     fi = lang == "fi"
     fmi = "https://www.ilmatieteenlaitos.fi/revontulet-ja-avaruussaa" if fi else "https://en.ilmatieteenlaitos.fi/auroras-and-space-weather"
-    return f'''<section id="revontulet" class="aurora" aria-labelledby="aurora-title" data-aurora="{p}assets/aurora.json" hidden>
-    <p class="eyebrow">{"Revontuliennuste" if fi else "Aurora forecast"}</p>
-    <h2 class="title" id="aurora-title">{"Näkyykö Ylläksellä revontulia?" if fi else "Will the northern lights show over Ylläs?"}</h2>
-    <p class="lead">{"Arvio yhdistää revontulten aktiivisuuden ja pilvisyyden Ylläksellä. Taivas voi yllättää, joten pihalle kannattaa kurkistaa muulloinkin." if fi else
-    "The outlook combines aurora activity with cloud cover over Ylläs. The sky can surprise you, so it is always worth a peek outside."}</p>
+    return f'''<div class="aurora" role="group" aria-label="{"Revontuliennuste Ylläkselle" if fi else "Aurora forecast for Ylläs"}" data-aurora="{p}assets/aurora.json" hidden>
     <div class="aurora-nights"></div>
-    <p class="aurora-source"><span class="aurora-updated"></span> {"Lähteet" if fi else "Sources"}: <a href="{fmi}" target="_blank" rel="noopener">{"Ilmatieteen laitos" if fi else "Finnish Meteorological Institute"}</a> (CC BY 4.0), <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>. {"Arvio on suuntaa-antava." if fi else "The outlook is indicative only."}</p>
-    <a class="btn btn-line split-link" href="{fmi}" target="_blank" rel="noopener">{"Katso tilanne juuri nyt" if fi else "See live activity"} →</a>
-</section>'''
+    <p class="aurora-source"><a href="{fmi}" target="_blank" rel="noopener">{"Katso tilanne juuri nyt" if fi else "See live activity"} →</a><br>
+    {"Suuntaa-antava arvio." if fi else "Indicative only."} <span class="aurora-updated"></span> {"Lähteet: Ilmatieteen laitos" if fi else "Sources: Finnish Meteorological Institute"} (CC BY 4.0), <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>.</p>
+</div>'''
 
 
 def aurora_link(lang, p):
@@ -631,12 +628,12 @@ AURORA_SCRIPT = """<script>
     const fi = document.documentElement.lang === 'fi';
     const zone = { timeZone: 'Europe/Helsinki' };
     const T = fi ? {
-        level: { low: 'Pieni', moderate: 'Kohtalainen', good: 'Hyvä' }, chance: 'mahdollisuus',
+        level: { low: 'Pieni', moderate: 'Kohtalainen', good: 'Hyvä' }, chance: 'mahdollisuus nähdä revontulia',
         activity: { low: 'heikko', moderate: 'kohtalainen', high: 'voimakas' },
         sky: { clear: 'selkeää', partly: 'puolipilvistä', cloudy: 'pilvistä' },
         rows: ['Aktiivisuus', 'Taivas', 'Selkeintä'], tonight: 'Tänä yönä', tomorrow: 'Huomenna', at: 'klo ', updated: 'Päivitetty',
     } : {
-        level: { low: 'Low', moderate: 'Moderate', good: 'Good' }, chance: 'chance',
+        level: { low: 'Low', moderate: 'Moderate', good: 'Good' }, chance: 'chance of northern lights',
         activity: { low: 'low', moderate: 'moderate', high: 'high' },
         sky: { clear: 'clear', partly: 'partly cloudy', cloudy: 'cloudy' },
         rows: ['Activity', 'Sky', 'Clearest'], tonight: 'Tonight', tomorrow: 'Tomorrow', at: '', updated: 'Updated',
@@ -644,6 +641,8 @@ AURORA_SCRIPT = """<script>
     const loc = fi ? 'fi-FI' : 'en-GB';
     const hour = t => new Intl.DateTimeFormat('en-GB', { ...zone, hour: '2-digit', hourCycle: 'h23' }).format(new Date(t));
     const localDate = t => new Intl.DateTimeFormat('en-CA', { ...zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+    const kp = n => String(n.kp).replace('.', fi ? ',' : '.');
+    const meter = k => [1, 2, 3].map(i => `<i${i <= k ? ' class="on"' : ''}></i>`).join('');
     fetch(el.dataset.aurora + '?v=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' })
         .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(data => {
@@ -663,18 +662,23 @@ AURORA_SCRIPT = """<script>
                     : day.charAt(0).toUpperCase() + day.slice(1);
                 const date = new Intl.DateTimeFormat(loc, { ...zone, day: 'numeric', month: 'numeric' }).format(noon);
                 const steps = { low: 1, moderate: 2, good: 3 }[n.level];
-                const rows = [`${T.activity[n.activity]} (Kp ${String(n.kp).replace('.', fi ? ',' : '.')})`,
+                if (n !== tonight) return `<article class="aurora-night"><h3>${label} <small>${date}</small></h3>
+                    <p class="aurora-level"><strong>${T.level[n.level]}</strong></p>
+                    <div class="aurora-meter" aria-hidden="true">${meter(steps)}</div>
+                    <p class="aurora-sky">${T.sky[n.sky]}, Kp ${kp(n)}</p></article>`;
+                const rows = [`${T.activity[n.activity]} (Kp ${kp(n)})`,
                     `${T.sky[n.sky]} (${n.cloud} %)`,
                     `${T.at}${hour(n.best[0])}–${hour(n.best[1])}`];
                 return `<article class="aurora-night"><h3>${label} <small>${date}</small></h3>
                     <p class="aurora-level"><strong>${T.level[n.level]}</strong> ${T.chance}</p>
-                    <div class="aurora-meter" aria-hidden="true">${[1, 2, 3].map(i => `<i${i <= steps ? ' class="on"' : ''}></i>`).join('')}</div>
+                    <div class="aurora-meter" aria-hidden="true">${meter(steps)}</div>
                     <dl>${rows.map((v, i) => i === 2 && n.sky === 'cloudy' ? '' : `<div><dt>${T.rows[i]}</dt><dd>${v}</dd></div>`).join('')}</dl></article>`;
             }).join('');
             el.querySelector('.aurora-updated').textContent = `${T.updated} ${new Intl.DateTimeFormat(loc,
                 { ...zone, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(data.updated))}.`;
             el.hidden = false;
-            if (location.hash === '#revontulet') el.scrollIntoView();
+            el.closest('section').classList.add('has-aurora');
+            if (location.hash === '#revontulet') el.closest('section').scrollIntoView();
         })
         .catch(() => {});
 })();
