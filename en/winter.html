@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=533ac286">
+<link rel="stylesheet" href="../assets/site.css?v=08ae61d7">
 <style>.hero{background-image:url('../assets/img/tunturi_4.jpg')}@media (min-width:700px){.hero{background-image:url('../assets/img/tunturi_4-hero.jpg')}}</style>
 
 </head>
@@ -54,9 +54,12 @@
 </section><section class="split flip">
     <img src="../assets/img/tunturi_1-800.jpg" srcset="../assets/img/tunturi_1-800.jpg 800w, ../assets/img/tunturi_1.jpg 1600w" sizes="(min-width: 860px) 50vw, 100vw" alt="Cross-country skiing" loading="lazy" decoding="async">
     <div><h2>Cross-country skiing</h2><p>The extensive Ylläs ski-track network starts almost at your door. Trail cafés reward you along the way.</p><ul><li>Ski tracks nearby</li><li>Winter fat-bike routes nearby</li><li>Drying cabinet for wet gear</li></ul></div>
-</section><section class="split">
+</section><section class="split" id="revontulet">
     <img src="../assets/img/revot_3-800.jpg" srcset="../assets/img/revot_3-800.jpg 800w, ../assets/img/revot_3.jpg 1600w" sizes="(min-width: 860px) 50vw, 100vw" alt="Northern lights &amp; polar night" loading="lazy" decoding="async">
-    <div><h2>Northern lights & polar night</h2><p>On clear nights the aurora can be seen right from the yard. In December's polar night the days glow blue and the atmosphere is unique.</p><ul><li>A quiet yard for aurora watching</li><li>Christmas and New Year in Lapland</li><li>Snowmobile and husky safaris nearby</li></ul></div>
+    <div><h2>Northern lights & polar night</h2><p>On clear nights the aurora can be seen right from the yard. In December's polar night the days glow blue and the atmosphere is unique.</p><div class="aurora" role="group" aria-label="Aurora forecast for Ylläs" data-aurora="../assets/aurora.json" hidden>
+    <div class="aurora-nights"></div>
+    <p class="aurora-source">Indicative only. <span class="aurora-updated"></span> Sources: <a href="https://en.ilmatieteenlaitos.fi/auroras-and-space-weather" target="_blank" rel="noopener">Finnish Meteorological Institute</a> (CC BY 4.0), <a href="https://www.swpc.noaa.gov/products/planetary-k-index" target="_blank" rel="noopener">NOAA SWPC</a>.</p>
+</div></div>
 </section><section class="split flip">
     <img src="../assets/img/yllas-kajo-32-800.jpg" srcset="../assets/img/yllas-kajo-32-800.jpg 800w, ../assets/img/yllas-kajo-32.jpg 1600w" sizes="(min-width: 860px) 50vw, 100vw" alt="A warm home after the cold" loading="lazy" decoding="async">
     <div><h2>A warm home after the cold</h2><p>The fireplace, sauna and underfloor heating make coming home after a −30°C day a pleasure.</p><ul><li>Fireplace</li><li>Private sauna</li><li>EV charging in the yard</li></ul></div>
@@ -267,6 +270,68 @@
     if (hero && hero.dataset.winter && !summer) hero.classList.add('winter');
     const seasons = document.getElementById('seasons');
     if (seasons && !summer) seasons.prepend(seasons.querySelector('[data-season="winter"]'));
+})();
+</script>
+<script>
+(() => {
+    const el = document.querySelector('[data-aurora]');
+    if (!el) return;
+    const fi = document.documentElement.lang === 'fi';
+    const zone = { timeZone: 'Europe/Helsinki' };
+    const T = fi ? {
+        level: { low: 'Pieni', moderate: 'Kohtalainen', good: 'Hyvä' }, chance: 'mahdollisuus nähdä revontulia',
+        activity: { low: 'heikko', moderate: 'kohtalainen', high: 'voimakas' },
+        sky: { clear: 'selkeää', partly: 'puolipilvistä', cloudy: 'pilvistä' },
+        rows: ['Aktiivisuus', 'Taivas', 'Selkeintä'], tonight: 'Tänä yönä', tomorrow: 'Huomenna', at: 'klo ', updated: 'Päivitetty',
+    } : {
+        level: { low: 'Low', moderate: 'Moderate', good: 'Good' }, chance: 'chance of northern lights',
+        activity: { low: 'low', moderate: 'moderate', high: 'high' },
+        sky: { clear: 'clear', partly: 'partly cloudy', cloudy: 'cloudy' },
+        rows: ['Activity', 'Sky', 'Clearest'], tonight: 'Tonight', tomorrow: 'Tomorrow', at: '', updated: 'Updated',
+    };
+    const loc = fi ? 'fi-FI' : 'en-GB';
+    const hour = t => new Intl.DateTimeFormat('en-GB', { ...zone, hour: '2-digit', hourCycle: 'h23' }).format(new Date(t));
+    const localDate = t => new Intl.DateTimeFormat('en-CA', { ...zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+    const kp = n => String(n.kp).replace('.', fi ? ',' : '.');
+    const meter = k => [1, 2, 3].map(i => `<i${i <= k ? ' class="on"' : ''}></i>`).join('');
+    fetch(el.dataset.aurora + '?v=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' })
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(data => {
+            const now = Date.now();
+            if (now - Date.parse(data.updated) > 24 * 36e5) return;  // vanhentunutta ennustetta ei näytetä
+            const nights = data.nights.filter(n => Date.parse(n.end) > now);
+            // Aamuyöllä kuluva yö alkoi eilen; muuten "tänä yönä" on tämän päivän ilta.
+            const today = localDate(now), yesterday = localDate(now - 864e5);
+            const tonight = nights[0] && (nights[0].date === today || nights[0].date === yesterday) ? nights[0] : null;
+            if (!tonight) return;
+            if (el.tagName === 'A') { el.hidden = tonight.level !== 'good'; return; }
+            el.querySelector('.aurora-nights').innerHTML = nights.map(n => {
+                const noon = new Date(n.date + 'T12:00:00Z');
+                const day = new Intl.DateTimeFormat(loc, { ...zone, weekday: 'long' }).format(noon);
+                const label = n === tonight ? T.tonight
+                    : n.date === localDate(now + 864e5) && tonight.date === today ? T.tomorrow
+                    : day.charAt(0).toUpperCase() + day.slice(1);
+                const date = new Intl.DateTimeFormat(loc, { ...zone, day: 'numeric', month: 'numeric' }).format(noon);
+                const steps = { low: 1, moderate: 2, good: 3 }[n.level];
+                if (n !== tonight) return `<article class="aurora-night"><h3>${label} <small>${date}</small></h3>
+                    <p class="aurora-level"><strong>${T.level[n.level]}</strong></p>
+                    <div class="aurora-meter" aria-hidden="true">${meter(steps)}</div>
+                    <p class="aurora-sky">${T.sky[n.sky]}, Kp ${kp(n)}</p></article>`;
+                const rows = [`${T.activity[n.activity]} (Kp ${kp(n)})`,
+                    `${T.sky[n.sky]} (${n.cloud} %)`,
+                    `${T.at}${hour(n.best[0])}–${hour(n.best[1])}`];
+                return `<article class="aurora-night"><h3>${label} <small>${date}</small></h3>
+                    <p class="aurora-level"><strong>${T.level[n.level]}</strong> ${T.chance}</p>
+                    <div class="aurora-meter" aria-hidden="true">${meter(steps)}</div>
+                    <dl>${rows.map((v, i) => i === 2 && n.sky === 'cloudy' ? '' : `<div><dt>${T.rows[i]}</dt><dd>${v}</dd></div>`).join('')}</dl></article>`;
+            }).join('');
+            el.querySelector('.aurora-updated').textContent = `${T.updated} ${new Intl.DateTimeFormat(loc,
+                { ...zone, day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(data.updated))}.`;
+            el.hidden = false;
+            el.closest('section').classList.add('has-aurora');
+            if (location.hash === '#revontulet') el.closest('section').scrollIntoView();
+        })
+        .catch(() => {});
 })();
 </script>
 </body>
